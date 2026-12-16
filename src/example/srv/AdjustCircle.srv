@@ -1,0 +1,5 @@
+# Request: Desired circle radius passed by ServiceClient
+float64 radius
+---
+# Response: Status returned to ServiceClient
+bool success

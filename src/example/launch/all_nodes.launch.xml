@@ -1,0 +1,21 @@
+<!-- pkg="____": Specifies the name of the ROS 2 package containing the compiled nodes -->
+<!-- exec="___": Identifies the exact compiled C++ binary executable names inside your package -->
+<!-- name="____": Sets (or overrides) the runtime node name that appears in the ROS 2 graph when you run ros2 node list -->
+<!-- output="screen": Directs standard output (stdout) and log macros—such as RCLCPP_INFO(this->get_logger(), ...) -->
+
+<launch>
+  <!-- Turtlesim simulator window so the turtle nodes have something to drive -->
+  <node pkg="turtlesim" exec="turtlesim_node" name="sim" />
+
+  <!-- Task 2: Talker and Listener nodes -->
+  <node pkg="example" exec="talker" name="talker" output="screen" />
+  <node pkg="example" exec="listener" name="listener" output="screen" />
+
+  <!-- Task 3: Turtle control nodes -->
+  <node pkg="example" exec="circle" name="circle" output="screen" />
+  <node pkg="example" exec="home" name="home" output="screen" />
+  <node pkg="example" exec="circle_server" name="circle_server" output="screen" />
+  <node pkg="example" exec="circleParameter" name="circleParameter" output="screen">
+    <param name="radius" value="2.0" />
+  </node>
+</launch>

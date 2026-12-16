@@ -1,0 +1,11 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+*.tar.gz
+*.db
+*.db.lock
+.vscode/
+src/.vscode/
+.DS_Store

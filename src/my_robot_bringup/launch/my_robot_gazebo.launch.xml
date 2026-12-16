@@ -1,0 +1,38 @@
+<launch>
+    <!-- Store the full path to the robot's Xacro/URDF file in a variable -->
+    <let name="urdf_path" 
+         value="$(find-pkg-share my_robot_description)/urdf/my_robot.urdf.xacro" />
+    
+    <!-- Store the full path to the saved RViz2 layout configuration file in a variable -->
+    <let name="rviz_config_path" 
+         value="$(find-pkg-share my_robot_description)/rviz/urdf_config.rviz" />
+
+    <!-- Store the full path to the robot's config_bridge file in a variable -->
+    <let name="gazebo_config_path" 
+         value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml" />
+
+    <!-- Start robot_state_publisher to broadcast TF transforms and publish the robot model -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <!-- Convert the Xacro file into raw URDF XML and load it into the robot_description parameter -->
+        <param name="robot_description"
+               value="$(command 'xacro $(var urdf_path)')" />
+    </node>
+
+    <!-- Include Gazebo Sim's launch file to open an empty world and start the simulation immediately (-r) -->
+    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+        <arg name="gz_args" value="$(find-pkg-share my_robot_bringup)/worlds/test_world.sdf -r" />
+        <!-- <arg name="gz_args" value="empty.sdf -r" /> -->
+    </include>
+
+    <!-- Spawn the robot into Gazebo Sim by reading the URDF published on the /robot_description topic -->
+    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />
+
+    <!-- bridge the gap between ros and gazeebo to controol the robot -->
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file" value="$(var gazebo_config_path)"/>
+    </node>
+
+    <!-- Launch RViz2 with your saved display configuration and print its logs to the terminal -->
+    <node pkg="rviz2" exec="rviz2" output="screen" 
+          args="-d $(var rviz_config_path)" />
+</launch>

@@ -1,0 +1,22 @@
+<!-- Root element required for all ROS 2 XML launch files -->
+<launch>
+    <!-- Define local launch variables storing the full paths to the URDF and RViz config files inside the package's share directory -->
+    <let name="urdf_path" 
+         value="$(find-pkg-share my_robot_description)/urdf/my_robot.urdf.xacro" />
+    <let name="rviz_config_path" 
+         value="$(find-pkg-share my_robot_description)/rviz/urdf_config.rviz" />
+             
+    <!-- Start robot_state_publisher to read the URDF and publish the robot's 3D transforms (/tf and /tf_static) -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <!-- Run xacro on the URDF file path and pass the resulting XML string into the robot_description parameter -->
+        <param name="robot_description"
+               value="$(command 'xacro $(var urdf_path)')" />
+    </node>
+
+    <!-- Start a GUI window with sliders to manually control non-fixed joints (such as your continuous wheel joints) -->
+    <node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui" />
+
+    <!-- Launch RViz2 with the saved configuration file and print its console logs directly to the terminal -->
+    <node pkg="rviz2" exec="rviz2" output="screen" 
+          args="-d $(var rviz_config_path)" />
+</launch>
